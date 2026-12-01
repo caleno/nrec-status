@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Static status page for NREC, built with GitHub Actions and served from GitHub Pages",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "collect": "node scripts/collect.mjs --data data",
