@@ -120,7 +120,7 @@ GitHub Actions: every 15 min, on push to main, on issue changes
   run, so history doesn't grow; the JSON keeps 7 days of raw checks and 90 days
   of daily totals.
 
-Needs Node 22. Dependencies: `marked` (Markdown) and `node-emoji`.
+Needs Node 24. Dependencies: `marked` (Markdown) and `node-emoji`.
 
 ## Run it locally
 
