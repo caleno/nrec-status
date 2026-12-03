@@ -3,6 +3,9 @@
 [![API](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi.json)](https://caleno.github.io/nrec-status/)
 [![API BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi-bgo.json)](https://caleno.github.io/nrec-status/)
 [![API OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi-osl.json)](https://caleno.github.io/nrec-status/)
+[![Object storage](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-storage.json)](https://caleno.github.io/nrec-status/)
+[![Object storage BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-bgo.json)](https://caleno.github.io/nrec-status/)
+[![Object storage OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-osl.json)](https://caleno.github.io/nrec-status/)
 [![dashboard.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdashboard.json)](https://caleno.github.io/nrec-status/)
 [![access.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Faccess.json)](https://caleno.github.io/nrec-status/)
 [![docs.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdocs.json)](https://caleno.github.io/nrec-status/)
@@ -14,7 +17,7 @@ GitHub Pages, so it stays up when NREC itself is down.
 It shows:
 
 - **Services**: shared services (dashboard, sign-up, docs) and regional ones
-  (the API in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
+  (the API and object storage in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
   Endpoints without an UptimeRobot key are checked by the workflow itself.
 - **Active now**: ongoing incidents and current or planned maintenance.
 - **News & issues**: messages from three sources, merged by date:
@@ -26,7 +29,8 @@ It also publishes `feed.xml` (RSS of all messages), `status.json` (a summary
 other sites can read) and a
 [shields.io endpoint badge](https://shields.io/badges/endpoint-badge) per
 endpoint under `badges/`, used at the top of this README. A service that runs
-in several regions also gets one combined badge (`api.json`: *up*, *partly
+in several regions also gets one combined badge (`api.json`,
+`object-storage.json`: *up*, *partly
 down* or *down*).
 
 ## Service status and UptimeRobot
@@ -40,6 +44,7 @@ Each endpoint in `config/site.json` has:
 | `region` | `bgo`, `osl`, … or left out for shared services. |
 | `impact` | `core` or `minor`. Only **core** services (API, dashboard) being down changes the headline to an outage. A **minor** one (docs, sign-up) shows *Core services operational · docs.nrec.no not responding*. |
 | `url` | Optional. Used for the link and for our own check when there's no UptimeRobot key. |
+| `kind` | Optional. `api` for an API endpoint: it isn't linked, and our own check counts any answer below HTTP 500 as up (S3 and Swift answer 401/403 without credentials). |
 | `uptimerobot` | Optional. The key name, if it differs from `id`. |
 
 **UptimeRobot keys** live in one repository secret,
@@ -49,20 +54,23 @@ Each endpoint in `config/site.json` has:
 ```
 api-bgo=m123456789-...
 api-osl=m987654321-...
+object-bgo=m...
+object-osl=m...
 # dashboard=...
 ```
 
-> **Keep these keys secret.** Despite UptimeRobot's documentation, a
-> monitor-specific key can also read the account's alert contacts (including
-> Teams webhook URLs, emails and phone numbers), status pages and maintenance
-> windows. Never put a key in `config/site.json` or the page; the build stops
-> if it finds one there.
+> Use **monitor-specific** keys only (they start with `m`). Each can read
+> only its own monitor's status. UptimeRobot fixed a flaw that also let them read
+> alert contacts, status pages and maintenance windows (29 November 2026); we
+> tested a key after the fix. The account's main and read-only keys can read
+> the whole account and must never be used here. Keys stay in the secret anyway: the
+> build stops if it finds one in `config/site.json`.
 
 - Names are matched to endpoint ids, ignoring case; `_` and spaces count as `-`.
 - A key whose name matches no endpoint is still shown, under its UptimeRobot
   monitor name, until you add it to the config.
-- One API call per key per run (the free plan allows 10 a minute; calls are
-  spaced out above 8 keys). The 90 daily bars come from the same call.
+- One API call per key per run (calls are spaced out above 8 keys, to stay
+  within the free plan's 10 a minute). The 90 daily bars come from the same call.
 - Only what the page shows (name, status, uptime, response time, time of the
   last change) is saved. Keys and monitor settings never reach the public
   `data` branch, and keys are never logged.
