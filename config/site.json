@@ -32,7 +32,7 @@
       "region": "bgo",
       "impact": "core",
       "kind": "api",
-      "url": "https://object.api.bgo.nrec.no/"
+      "url": "https://object.api.bgo.nrec.no:8080/"
     },
     {
       "id": "object-osl",
@@ -42,7 +42,7 @@
       "region": "osl",
       "impact": "core",
       "kind": "api",
-      "url": "https://object.api.osl.nrec.no/"
+      "url": "https://object.api.osl.nrec.no:8080/"
     },
     {
       "id": "dashboard",
