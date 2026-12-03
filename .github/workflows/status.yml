@@ -6,7 +6,7 @@ on:
     # delays or skips them, worst on the busy minutes (:00, :15, ...), so
     # these are off-peak. For reliable runs, start the workflow from outside
     # (see "Fresher updates" in the README).
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,17,22,31,39,53 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
