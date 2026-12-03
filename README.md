@@ -22,8 +22,9 @@ It shows:
 - **Active now**: ongoing incidents and current or planned maintenance.
 - **News & issues**: messages from three sources, merged by date:
   report.nrec.no, files in [`messages/`](messages/), and GitHub issues.
-- **Usage**: instances per region, projects and users. These are
-  **sample numbers** until a real source is connected.
+- **Usage**: instances per region, projects and users. **Hidden for now**
+  (`"usage": { "show": false }` in `config/site.json`) until a real source
+  is connected; set it to `true` to show it.
 
 It also publishes `feed.xml` (RSS of all messages), `status.json` (a summary
 other sites can read) and a
@@ -179,7 +180,7 @@ report.nrec.no; the site doesn't care.
 
 `series` is one entry per day, oldest first; the last entry is shown as the
 current value. Until it exists, the workflow uses `sample-data/metrics.json`
-and the page labels the numbers "Sample data".
+and the page labels the numbers "Sample data" (if `usage.show` is `true`).
 
 ## Open questions
 

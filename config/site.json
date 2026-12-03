@@ -73,6 +73,9 @@
     "keepDailyDays": 90,
     "staleAfterMinutes": 45
   },
+  "usage": {
+    "show": false
+  },
   "news": {
     "rssUrl": "https://report.nrec.no/api/v1/status/rss?limit=50&limit_days=730",
     "showLatest": 8
