@@ -21,7 +21,9 @@ const dataDir = args.data || 'data';
 const only = args.only;
 const config = await loadConfig();
 
-async function probe(url, timeoutMs) {
+// An API (kind "api") is up if it answers at all: anonymous requests to S3 or
+// Swift get 401/403, which still means the service is running.
+async function probe(url, timeoutMs, kind) {
   const start = performance.now();
   try {
     const res = await fetch(url, {
@@ -32,7 +34,7 @@ async function probe(url, timeoutMs) {
     // Drain the body so the connection is released.
     await res.arrayBuffer().catch(() => {});
     const ms = Math.round(performance.now() - start);
-    return { ok: res.status < 400, code: res.status, ms };
+    return { ok: res.status < (kind === 'api' ? 500 : 400), code: res.status, ms };
   } catch (err) {
     const ms = Math.round(performance.now() - start);
     const error = err.name === 'TimeoutError' ? `timeout after ${timeoutMs} ms` : (err.cause?.code || err.message);
@@ -67,10 +69,10 @@ async function collectChecks() {
   const configured = new Set(config.endpoints.map((ep) => ep.id));
   const toProbe = config.endpoints.filter((ep) => !fromUr.has(keyName(ep.uptimerobot || ep.id)) && ep.url);
   const probed = new Map(await Promise.all(toProbe.map(async (ep) => {
-    let r = await probe(ep.url, timeoutMs);
+    let r = await probe(ep.url, timeoutMs, ep.kind);
     // Retry once before declaring an endpoint down, to avoid flapping on
     // a single dropped connection.
-    for (let i = 0; i < retries && !r.ok; i++) r = await probe(ep.url, timeoutMs);
+    for (let i = 0; i < retries && !r.ok; i++) r = await probe(ep.url, timeoutMs, ep.kind);
     return [ep.id, r];
   })));
 
