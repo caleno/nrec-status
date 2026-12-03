@@ -138,8 +138,9 @@ if (overall.level === 'up' || overall.level === 'unknown') {
 }
 
 // ---- metrics -------------------------------------------------------------
+// Hidden with "usage": { "show": false } in config/site.json.
 let usage = null;
-if (metrics?.series?.length) {
+if (config.usage?.show !== false && metrics?.series?.length) {
   const s = metrics.series;
   const last = s.at(-1);
   const total = (p) => Object.values(p.instances || {}).reduce((a, b) => a + b, 0);
