@@ -6,6 +6,7 @@
 [![Object storage](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-storage.json)](https://caleno.github.io/nrec-status/)
 [![Object storage BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-bgo.json)](https://caleno.github.io/nrec-status/)
 [![Object storage OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-osl.json)](https://caleno.github.io/nrec-status/)
+[![DNS](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdns.json)](https://caleno.github.io/nrec-status/)
 [![dashboard.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdashboard.json)](https://caleno.github.io/nrec-status/)
 [![access.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Faccess.json)](https://caleno.github.io/nrec-status/)
 [![docs.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdocs.json)](https://caleno.github.io/nrec-status/)
@@ -16,8 +17,8 @@ GitHub Pages, so it stays up when NREC itself is down.
 
 It shows:
 
-- **Services**: shared services (dashboard, sign-up, docs) and regional ones
-  (the API and object storage in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
+- **Services**: shared services (DNS name servers, dashboard, sign-up, docs) and regional ones
+  (the API, object storage and DNS API in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
   Endpoints without an UptimeRobot key are checked by the workflow itself.
 - **Active now**: ongoing incidents and current or planned maintenance.
 - **News & issues**: messages from three sources, merged by date:
@@ -31,7 +32,7 @@ other sites can read) and a
 [shields.io endpoint badge](https://shields.io/badges/endpoint-badge) per
 endpoint under `badges/`, used at the top of this README. A service that runs
 in several regions also gets one combined badge (`api.json`,
-`object-storage.json`: *up*, *partly
+`object-storage.json`, `dns.json`: *up*, *partly
 down* or *down*).
 
 ## Service status and UptimeRobot
@@ -44,7 +45,7 @@ Each endpoint in `config/site.json` has:
 | `service` | Groups the same service across regions (`api`). Defaults to `id`. |
 | `region` | `bgo`, `osl`, … or left out for shared services. |
 | `impact` | `core` or `minor`. Only **core** services (API, dashboard) being down changes the headline to an outage. A **minor** one (docs, sign-up) shows *Core services operational · docs.nrec.no not responding*. |
-| `url` | Optional. Used for the link and for our own check when there's no UptimeRobot key. |
+| `url` | Optional. Used for the link and for our own check when there's no UptimeRobot key. An endpoint with neither a `url` nor data yet (no key in the secret) is left off the page. |
 | `kind` | Optional. `api` for an API endpoint: it isn't linked, and our own check counts any answer below HTTP 500 as up (S3 and Swift answer 401/403 without credentials). |
 | `uptimerobot` | Optional. The key name, if it differs from `id`. |
 
@@ -57,6 +58,10 @@ api-bgo=m123456789-...
 api-osl=m987654321-...
 object-bgo=m...
 object-osl=m...
+dns-bgo=m...
+dns-osl=m...
+dns-ns1=m...
+dns-ns2=m...
 # dashboard=...
 ```
 
