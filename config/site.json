@@ -74,7 +74,7 @@
     "staleAfterMinutes": 45
   },
   "live": {
-    "enabled": false,
+    "enabled": true,
     "intervalSeconds": 120
   },
   "usage": {
