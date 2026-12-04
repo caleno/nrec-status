@@ -221,7 +221,7 @@ for (const [service, eps] of services) {
     : st.every((x) => x === 'down') ? 'down'
     : st.includes('down') ? 'partial'
     : st.includes('up') ? 'up' : 'unknown';
-  await writeJson(join(outDir, 'badges', `${service}.json`), badge(eps[0].name, status));
+  await writeJson(join(outDir, 'badges', `${service}.json`), badge(config.services.find((s) => s.id === service)?.name || eps[0].name, status));
 }
 await writeJson(join(outDir, 'badges', 'overall.json'), {
   schemaVersion: 1,

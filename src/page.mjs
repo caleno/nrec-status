@@ -69,7 +69,7 @@ function endpointCard(ep, tz) {
   const href = ep.url && ep.kind !== 'api' && !/^https?:\/\/[^/]+:\d+/.test(ep.url) ? ep.url : null;
   const name = href ? `<a href="${h(href)}" rel="noopener noreferrer">${h(ep.name)}</a>` : h(ep.name);
   const source = ep.source === 'uptimerobot'
-    ? `UptimeRobot${ep.interval ? `, every ${Math.round(ep.interval / 60)} min` : ''}`
+    ? 'Monitored by UptimeRobot'
     : ep.source === 'probe' ? 'Checked from GitHub' : '';
   return `
         <div class="col-md-6">
@@ -252,7 +252,7 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
 </head>
 
 <body data-checks-updated="${h(checksUpdated || '')}" data-stale-minutes="${config.checks.staleAfterMinutes}">
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary">
+  <nav class="navbar navbar-expand-xl navbar-dark fixed-top bg-primary">
     <div class="container">
       <a class="navbar-brand" href="https://nrec.no/">
         <img src="assets/img/nrec-vertical_light.svg" alt="NREC">
@@ -270,7 +270,8 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
         <ul class="navbar-nav ms-auto">
           <li class="nav-item mx-2"><a class="nav-link" href="https://nrec.no/">nrec.no</a></li>
           <li class="nav-item mx-2"><a class="nav-link" href="https://docs.nrec.no/" rel="noopener noreferrer">Documentation <i class="fas fa-external-link-alt fa-xs"></i></a></li>
-          <li class="nav-item mx-2"><a class="btn btn-outline-light" href="https://dashboard.nrec.no" rel="noopener noreferrer">Sign in</a></li>
+          <li class="nav-item mx-2"><a class="nav-link" href="https://access.nrec.no/" rel="noopener noreferrer">Get access <i class="fas fa-external-link-alt fa-xs"></i></a></li>
+          <li class="nav-item mx-2"><a class="btn btn-outline-light" href="https://dashboard.nrec.no/" rel="noopener noreferrer">Dashboard</a></li>
         </ul>
       </div>
     </div>

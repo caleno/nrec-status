@@ -357,3 +357,6 @@ a.news-source:hover { color: var(--nrec-steel); text-decoration: underline; }
   color: var(--nrec-muted);
 }
 .endpoint-stats strong { color: var(--nrec-ink); }
+
+/* Keep menu items on one line. */
+.navbar .nav-link { white-space: nowrap; }

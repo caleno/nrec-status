@@ -6,6 +6,7 @@
 [![Object storage](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-storage.json)](https://caleno.github.io/nrec-status/)
 [![Object storage BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-bgo.json)](https://caleno.github.io/nrec-status/)
 [![Object storage OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-osl.json)](https://caleno.github.io/nrec-status/)
+[![DNS](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdns.json)](https://caleno.github.io/nrec-status/)
 [![dashboard.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdashboard.json)](https://caleno.github.io/nrec-status/)
 [![access.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Faccess.json)](https://caleno.github.io/nrec-status/)
 [![docs.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdocs.json)](https://caleno.github.io/nrec-status/)
@@ -16,7 +17,7 @@ GitHub Pages, so it stays up when NREC itself is down.
 
 It shows:
 
-- **Services**: shared services (dashboard, sign-up, docs) and regional ones
+- **Services**: shared services (DNS name servers, dashboard, sign-up, docs) and regional ones
   (the API and object storage in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
   Endpoints without an UptimeRobot key are checked by the workflow itself.
 - **Active now**: ongoing incidents and current or planned maintenance.
@@ -31,7 +32,7 @@ other sites can read) and a
 [shields.io endpoint badge](https://shields.io/badges/endpoint-badge) per
 endpoint under `badges/`, used at the top of this README. A service that runs
 in several regions also gets one combined badge (`api.json`,
-`object-storage.json`: *up*, *partly
+`object-storage.json`, `dns.json`: *up*, *partly
 down* or *down*).
 
 ## Service status and UptimeRobot
@@ -57,6 +58,8 @@ api-bgo=m123456789-...
 api-osl=m987654321-...
 object-bgo=m...
 object-osl=m...
+dns-ns1=m...
+dns-ns2=m...
 # dashboard=...
 ```
 

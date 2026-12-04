@@ -45,6 +45,20 @@
       "url": "https://object.api.osl.nrec.no:8080/"
     },
     {
+      "id": "dns-ns1",
+      "service": "dns",
+      "name": "ns1.nrec.no",
+      "description": "DNS name server",
+      "impact": "core"
+    },
+    {
+      "id": "dns-ns2",
+      "service": "dns",
+      "name": "ns2.nrec.no",
+      "description": "DNS name server",
+      "impact": "core"
+    },
+    {
       "id": "dashboard",
       "name": "dashboard.nrec.no",
       "description": "Web dashboard",
