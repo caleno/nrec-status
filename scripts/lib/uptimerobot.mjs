@@ -33,6 +33,25 @@ export function parseKeys(text) {
     .filter(([n, k]) => n && k);
 }
 
+/** A monitor-specific key: "m" + monitor id + "-" + random part. */
+export const isMonitorKey = (k) => /^m\d+-[A-Za-z0-9]+$/.test(k);
+
+/**
+ * All keys for this run: the UPTIMEROBOT_MONITOR_KEYS secret, then the
+ * repository variable of the same name (passed as
+ * UPTIMEROBOT_MONITOR_KEYS_VAR). Unlike a secret, a variable shows in the
+ * public workflow logs, so only monitor-specific keys are taken from it.
+ * A name in both uses the variable's key.
+ */
+export function loadKeys(env = process.env) {
+  const keys = new Map(parseKeys(env.UPTIMEROBOT_MONITOR_KEYS));
+  for (const [name, key] of parseKeys(env.UPTIMEROBOT_MONITOR_KEYS_VAR)) {
+    if (isMonitorKey(key)) keys.set(name, key);
+    else console.warn(`uptimerobot: ${name} in the variable is not a monitor-specific key; ignored. It is visible in the workflow logs: regenerate it.`);
+  }
+  return [...keys];
+}
+
 /** UTC day ranges for the last `days` days, oldest first; today ends now. */
 function dayRanges(days, now) {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 1000;

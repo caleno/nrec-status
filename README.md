@@ -21,8 +21,12 @@ It shows:
   (the API, object storage and DNS API in BGO and OSL), from UptimeRobot, with 90 days of daily uptime.
   Endpoints without an UptimeRobot key are checked by the workflow itself.
 - **Active now**: ongoing incidents and current or planned maintenance.
-- **News & issues**: messages from three sources, merged by date:
-  report.nrec.no, files in [`messages/`](messages/), and GitHub issues.
+- **Latest news**: the two newest messages, shortened, with *Read more*
+  links. They're left out when two or more things are active, so the page
+  stays short during an incident.
+- **News & issues** (`news.html`, its own page): all messages from three
+  sources, merged by date: report.nrec.no, files in
+  [`messages/`](messages/), and GitHub issues.
 - **Usage**: instances per region, projects and users. **Hidden for now**
   (`"usage": { "show": false }` in `config/site.json`) until a real source
   is connected; set it to `true` to show it.
@@ -60,8 +64,7 @@ object-bgo=m...
 object-osl=m...
 dns-bgo=m...
 dns-osl=m...
-dns-ns1=m...
-dns-ns2=m...
+dns-ns=m...
 # dashboard=...
 ```
 
@@ -72,6 +75,15 @@ dns-ns2=m...
 > the whole account and must never be used here. Keys go in the secret, not in
 > `config/site.json` (the build stops if it finds one there); with live updates
 > on, the build publishes the monitor-specific ones in the page (below).
+
+**Optional: a variable instead.** A secret can only be replaced, never read
+back, so adding a monitor means pasting the whole list again. The workflow
+also reads a repository *variable* with the same name and format (Settings →
+Secrets and variables → Actions → Variables), which you can view and edit.
+The two lists are combined; a name in both uses the variable's key. A
+variable's value shows in the workflow logs, which are public, so only
+monitor-specific keys (`m…`) are taken from it; anything else is ignored with
+a warning, and should be regenerated. Not in use yet.
 
 - Names are matched to endpoint ids, ignoring case; `_` and spaces count as `-`.
 - A key whose name matches no endpoint is still shown, under its UptimeRobot

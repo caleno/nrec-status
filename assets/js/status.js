@@ -65,7 +65,8 @@
           : ageMin < 48 * 60 ? rtf.format(-Math.round(ageMin / 60), 'hour') : rtf.format(-Math.round(ageMin / 1440), 'day');
       ago.title = new Date(updated).toLocaleString('en-GB');
     }
-    document.querySelector('.stale-warning').hidden = !(ageMin > staleMin);
+    const stale = document.querySelector('.stale-warning');
+    if (stale) stale.hidden = !(ageMin > staleMin);
   };
   showAge();
   setInterval(showAge, 30e3);

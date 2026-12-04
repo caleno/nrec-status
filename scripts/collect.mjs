@@ -14,7 +14,7 @@
 import { join } from 'node:path';
 import { loadConfig, readJson, writeJson, parseArgs, dayKey } from './lib/util.mjs';
 import { parseRss } from './lib/rss.mjs';
-import { parseKeys, keyName, fetchMonitor } from './lib/uptimerobot.mjs';
+import { loadKeys, keyName, fetchMonitor } from './lib/uptimerobot.mjs';
 
 const args = parseArgs();
 const dataDir = args.data || 'data';
@@ -53,7 +53,7 @@ async function collectChecks() {
 
   // 1. UptimeRobot, one call per monitor key. The free plan allows 10
   //    requests a minute, so space the calls out when there are many.
-  const keys = parseKeys(process.env.UPTIMEROBOT_MONITOR_KEYS);
+  const keys = loadKeys();
   const fromUr = new Map();
   if (keys.length) console.log(`uptimerobot: ${keys.length} monitor keys: ${keys.map(([n]) => n).join(', ')}`);
   for (const [i, [name, key]] of keys.entries()) {

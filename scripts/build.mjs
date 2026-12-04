@@ -5,6 +5,7 @@
 //
 // Output:
 //   index.html            the status page
+//   news.html             all news, maintenance and incidents
 //   feed.xml              RSS feed of all messages (all sources)
 //   status.json           machine-readable summary (for nrec.no, the dashboard, ...)
 //   badges/<id>.json      shields.io endpoint badges, one per endpoint, plus one
@@ -17,7 +18,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, loadConfig, readJson, writeJson, parseArgs, dayKey, escapeHtml } from './lib/util.mjs';
 import { loadFileMessages, fromReport, fromIssue, phaseOf } from './lib/messages.mjs';
 import { renderPage } from '../src/page.mjs';
-import { parseKeys, keyName } from './lib/uptimerobot.mjs';
+import { loadKeys, keyName, isMonitorKey } from './lib/uptimerobot.mjs';
 
 const args = parseArgs();
 const dataDir = resolve(args.data || 'data');
@@ -150,13 +151,13 @@ if (overall.level === 'up' || overall.level === 'unknown') {
 // 2026). Account and read-only keys are never put in the page.
 let live = null;
 if (config.live?.enabled) {
-  const keys = new Map(parseKeys(process.env.UPTIMEROBOT_MONITOR_KEYS));
+  const keys = new Map(loadKeys());
   const liveEndpoints = [];
   for (const ep of endpoints) {
     const name = keyName(ep.uptimerobot || ep.id);
     const key = keys.get(name);
     if (!key) continue;
-    if (!/^m\d+-[A-Za-z0-9]+$/.test(key)) {
+    if (!isMonitorKey(key)) {
       console.warn(`live: ${name}: not a monitor-specific key, so it is not published`);
       continue;
     }
@@ -206,6 +207,7 @@ await writeFile(join(outDir, '.nojekyll'), '');
 
 const model = { config, now, checksUpdated: checks.updated, endpoints, overall, messages, active, sourceErrors, usage, live };
 await writeFile(join(outDir, 'index.html'), renderPage(model));
+await writeFile(join(outDir, 'news.html'), renderPage({ ...model, page: 'news', live: null }));
 
 // shields.io "endpoint" badges: https://shields.io/badges/endpoint-badge
 const badgeColor = { up: 'brightgreen', down: 'red', partial: 'orange', minor: 'yellow', maintenance: 'blue', paused: 'lightgrey', unknown: 'lightgrey' };
@@ -266,7 +268,7 @@ const feedItems = messages.slice(0, 50).map((m) => {
   const updates = m.updates.map((u) => `<p><strong>Update ${new Date(u.timestamp).toUTCString()}:</strong></p>${u.html}`).join('');
   return `    <item>
       <title>${escapeHtml(title)}</title>
-      <link>${escapeHtml(m.source === 'issue' ? m.url : `${config.siteUrl}#${m.id.replace(/[^\w-]/g, '-')}`)}</link>
+      <link>${escapeHtml(m.source === 'issue' ? m.url : `${config.siteUrl}news.html#${m.id.replace(/[^\w-]/g, '-')}`)}</link>
       <guid isPermaLink="false">${escapeHtml(m.id)}</guid>
       <category>${escapeHtml(m.type)}</category>
       <pubDate>${new Date(m.timestamp).toUTCString()}</pubDate>
