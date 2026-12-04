@@ -64,8 +64,9 @@ object-osl=m...
 > only its own monitor's status. UptimeRobot fixed a flaw that also let them read
 > alert contacts, status pages and maintenance windows (29 November 2026); we
 > tested a key after the fix. The account's main and read-only keys can read
-> the whole account and must never be used here. Keys stay in the secret anyway: the
-> build stops if it finds one in `config/site.json`.
+> the whole account and must never be used here. Keys go in the secret, not in
+> `config/site.json` (the build stops if it finds one there); with live updates
+> on, the build publishes the monitor-specific ones in the page (below).
 
 - Names are matched to endpoint ids, ignoring case; `_` and spaces count as `-`.
 - A key whose name matches no endpoint is still shown, under its UptimeRobot
@@ -77,6 +78,30 @@ object-osl=m...
   `data` branch, and keys are never logged.
 - If UptimeRobot can't be reached or a key fails, that endpoint falls back to
   our own check (if it has a `url`) for that run.
+
+### Live updates in the browser
+
+**Off by default.** With `"live": { "enabled": true, "intervalSeconds": 120 }` in
+`config/site.json`, the page asks UptimeRobot for each monitor's current
+state every 2 minutes, so the cards and the headline change without waiting
+for the next workflow run. Uptime percentages and the daily bars still come
+from the workflow.
+
+- The build puts the **monitor-specific** keys (`m…`) from
+  `UPTIMEROBOT_MONITOR_KEYS` into the page, so they are public. Each can only
+  read its own monitor's status. Any other kind of key is left out, with a
+  warning in the build log.
+- It only polls while the tab is visible, adds a little random delay, and
+  backs off (up to 16 times the interval) if UptimeRobot refuses or fails. If
+  a request fails, the card keeps what the build put there.
+- Answers are remembered in the browser for one interval, so reloading the
+  page or opening it in more tabs doesn't ask again: each browser makes at
+  most one request per key per interval (7 requests per 2 minutes). With the
+  Scale 200 plan's 400 requests a minute, that's over 100 visitors at once
+  even if the limit is per account. Raise `intervalSeconds` if UptimeRobot
+  starts returning HTTP 429.
+- Set `"enabled": false` to stop publishing the keys; the page then updates
+  only when the workflow runs.
 
 ## Publishing news, maintenance and incidents
 

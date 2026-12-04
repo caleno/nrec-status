@@ -73,7 +73,7 @@ function endpointCard(ep, tz) {
     : ep.source === 'probe' ? 'Checked from GitHub' : '';
   return `
         <div class="col-md-6">
-          <div class="card card_style endpoint endpoint-${ep.status} impact-${ep.impact}">
+          <div class="card card_style endpoint endpoint-${ep.status} impact-${ep.impact}" data-id="${h(ep.id)}" data-status="${ep.status}">
             <div class="endpoint-head">
               <div>
                 <h3 class="endpoint-name">${name}${ep.region ? ` <span class="region-chip">${h(ep.region.toUpperCase())}</span>` : ''}</h3>
@@ -90,7 +90,7 @@ function endpointCard(ep, tz) {
               <span>${ep.days.length} days ago</span>
               <span>Today</span>
             </div>
-            <div class="endpoint-stats"><strong>${uptimeText(ep.uptime)}</strong> uptime${detail ? ` · ${detail}` : ''}</div>
+            <div class="endpoint-stats"><strong>${uptimeText(ep.uptime)}</strong> uptime<span class="js-detail">${detail ? ` · ${detail}` : ''}</span></div>
           </div>
         </div>`;
 }
@@ -221,7 +221,7 @@ function usageTile(tile, tz) {
           </div>`;
 }
 
-export function renderPage({ config, now, checksUpdated, endpoints, overall, messages, active, sourceErrors, usage }) {
+export function renderPage({ config, now, checksUpdated, endpoints, overall, messages, active, sourceErrors, usage, live }) {
   const tz = config.timezone;
   const items = messages;
   const latest = items.slice(0, config.news.showLatest);
@@ -283,7 +283,7 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
         <i class="fas ${ov.icon}" aria-hidden="true"></i>
         <span>${h(overall.text)}</span>
       </div>
-      <p class="hero-meta">${checkedAt} · updates every 15 minutes</p>
+      <p class="hero-meta">${checkedAt} · <span class="js-cadence">updates every 15 minutes</span></p>
       <div class="stale-warning" hidden>
         <i class="fas fa-clock" aria-hidden="true"></i>
         The automatic checks have not updated for a while, so this page may be out of date.
@@ -370,7 +370,7 @@ ${usage ? `
   </footer>
 
   <div class="tip" role="tooltip" hidden></div>
-  <script src="assets/js/status.js" defer></script>
+${live ? `  <script type="application/json" id="live-config">${JSON.stringify(live).replace(/</g, '\\u003c')}</script>\n` : ''}  <script src="assets/js/status.js" defer></script>
 </body>
 </html>
 `;

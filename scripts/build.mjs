@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, loadConfig, readJson, writeJson, parseArgs, dayKey, escapeHtml } from './lib/util.mjs';
 import { loadFileMessages, fromReport, fromIssue, phaseOf } from './lib/messages.mjs';
 import { renderPage } from '../src/page.mjs';
+import { parseKeys, keyName } from './lib/uptimerobot.mjs';
 
 const args = parseArgs();
 const dataDir = resolve(args.data || 'data');
@@ -24,9 +25,9 @@ const outDir = resolve(args.out || '_site');
 const config = await loadConfig();
 const now = new Date();
 
-// UptimeRobot keys (including monitor-specific ones) can read account-wide
-// alert contacts, so they belong in the UPTIMEROBOT_MONITOR_KEYS secret and
-// never in published files.
+// UptimeRobot keys belong in the UPTIMEROBOT_MONITOR_KEYS secret, never in the
+// config. Monitor-specific keys from that secret are published for live
+// updates (below) only when "live" is enabled; other keys never are.
 if (/"[a-z]?\d{6,}-[A-Za-z0-9]{10,}"/.test(JSON.stringify(config)) || config.endpoints.some((e) => 'uptimerobotKey' in e)) {
   console.error('config/site.json seems to contain an UptimeRobot API key. Remove it, regenerate the key, and put it in the UPTIMEROBOT_MONITOR_KEYS secret instead.');
   process.exit(1);
@@ -137,6 +138,39 @@ if (overall.level === 'up' || overall.level === 'unknown') {
   else if (minorDown.length && overall.level === 'up') overall = { level: 'minor', text: `Core services operational · ${minorDown.map((e) => e.label).join(', ')} not responding` };
 }
 
+// ---- live updates ----------------------------------------------------------
+// The page can ask UptimeRobot for the current state of each monitor from the
+// browser. Only monitor-specific keys ("m" + monitor id) are published: each
+// can read nothing but its own monitor's status (UptimeRobot, since 29 Nov
+// 2026). Account and read-only keys are never put in the page.
+let live = null;
+if (config.live?.enabled) {
+  const keys = new Map(parseKeys(process.env.UPTIMEROBOT_MONITOR_KEYS));
+  const liveEndpoints = [];
+  for (const ep of endpoints) {
+    const name = keyName(ep.uptimerobot || ep.id);
+    const key = keys.get(name);
+    if (!key) continue;
+    if (!/^m\d+-[A-Za-z0-9]+$/.test(key)) {
+      console.warn(`live: ${name}: not a monitor-specific key, so it is not published`);
+      continue;
+    }
+    liveEndpoints.push({ id: ep.id, key, impact: ep.impact, label: ep.label });
+  }
+  const incident = active.find((m) => m.phase === 'ongoing');
+  const maint = active.find((m) => m.phase === 'in-progress');
+  if (liveEndpoints.length) {
+    live = {
+      intervalSeconds: Math.max(60, config.live.intervalSeconds || 120),
+      timezone: config.timezone,
+      endpoints: liveEndpoints,
+      incident: incident ? incident.title || 'see below' : null,
+      maintenance: maint ? maint.title || 'see below' : null,
+    };
+  }
+  console.log(`live: ${liveEndpoints.length} of ${endpoints.length} endpoints update in the browser`);
+}
+
 // ---- metrics -------------------------------------------------------------
 // Hidden with "usage": { "show": false } in config/site.json.
 let usage = null;
@@ -165,7 +199,7 @@ await mkdir(outDir, { recursive: true });
 await cp(join(ROOT, 'assets'), join(outDir, 'assets'), { recursive: true });
 await writeFile(join(outDir, '.nojekyll'), '');
 
-const model = { config, now, checksUpdated: checks.updated, endpoints, overall, messages, active, sourceErrors, usage };
+const model = { config, now, checksUpdated: checks.updated, endpoints, overall, messages, active, sourceErrors, usage, live };
 await writeFile(join(outDir, 'index.html'), renderPage(model));
 
 // shields.io "endpoint" badges: https://shields.io/badges/endpoint-badge
