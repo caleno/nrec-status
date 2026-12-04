@@ -52,18 +52,135 @@
   });
 
   // Relative "last checked" time and a warning if the checks have stopped.
-  const updated = document.body.dataset.checksUpdated;
   const staleMin = Number(document.body.dataset.staleMinutes || 45);
-  if (updated) {
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  const showAge = () => {
+    const updated = document.body.dataset.checksUpdated;
+    if (!updated) return;
     const ageMin = (Date.now() - Date.parse(updated)) / 6e4;
     const ago = document.querySelector('.js-ago');
     if (ago) {
-      const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-      ago.textContent = ageMin < 60
-        ? rtf.format(-Math.round(ageMin), 'minute')
-        : ageMin < 48 * 60 ? rtf.format(-Math.round(ageMin / 60), 'hour') : rtf.format(-Math.round(ageMin / 1440), 'day');
+      ago.textContent = ageMin < 1 ? 'just now'
+        : ageMin < 60 ? rtf.format(-Math.round(ageMin), 'minute')
+          : ageMin < 48 * 60 ? rtf.format(-Math.round(ageMin / 60), 'hour') : rtf.format(-Math.round(ageMin / 1440), 'day');
       ago.title = new Date(updated).toLocaleString('en-GB');
     }
-    if (ageMin > staleMin) document.querySelector('.stale-warning').hidden = false;
+    document.querySelector('.stale-warning').hidden = !(ageMin > staleMin);
+  };
+  showAge();
+  setInterval(showAge, 30e3);
+
+  // Live updates: ask UptimeRobot for each monitor's current state, so the
+  // cards and headline change without waiting for the next build. Uses
+  // monitor-specific keys, which can read only their own monitor's status.
+  // If a request fails, the card keeps what the build put there.
+  const cfgEl = document.getElementById('live-config');
+  if (!cfgEl) return;
+  const live = JSON.parse(cfgEl.textContent);
+  const STATES = { 0: 'paused', 1: 'unknown', 2: 'up', 8: 'up', 9: 'down' };
+  const LABELS = {
+    up: ['fa-circle-check', 'Operational'],
+    down: ['fa-circle-xmark', 'Not responding'],
+    paused: ['fa-circle-pause', 'Paused'],
+    unknown: ['fa-circle-question', 'No data'],
+    partial: ['fa-triangle-exclamation', 'Partial outage'],
+    maintenance: ['fa-screwdriver-wrench', 'Maintenance'],
+    minor: ['fa-circle-info', 'Minor issue'],
+  };
+  const when = new Intl.DateTimeFormat('en-GB', { timeZone: live.timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const cards = new Map([...document.querySelectorAll('.endpoint[data-id]')].map((c) => [c.dataset.id, c]));
+  const labels = new Map(live.endpoints.map((e) => [e.id, e.label]));
+  const impacts = new Map(live.endpoints.map((e) => [e.id, e.impact]));
+  const statusOf = (id) => cards.get(id)?.dataset.status;
+  const impactOf = (id) => impacts.get(id) || ([...(cards.get(id)?.classList || [])].includes('impact-minor') ? 'minor' : 'core');
+  const labelOf = (id) => labels.get(id) || cards.get(id)?.querySelector('.endpoint-name')?.textContent.trim() || id;
+
+  async function getMonitor(key) {
+    const res = await fetch('https://api.uptimerobot.com/v2/getMonitors', {
+      method: 'POST',
+      body: new URLSearchParams({ api_key: key, format: 'json', response_times: '1', response_times_limit: '1', logs: '1', logs_limit: '5' }),
+      signal: AbortSignal.timeout(15e3),
+      cache: 'no-store',
+    });
+    if (res.status === 429) throw Object.assign(new Error('rate limited'), { rateLimited: true });
+    const json = await res.json();
+    const m = json.stat === 'ok' && json.monitors?.[0];
+    if (!m) throw new Error('no monitor');
+    const state = STATES[m.status] || 'unknown';
+    const logs = (m.logs || []).filter((l) => l.type === 1 || l.type === 2).sort((a, b) => b.datetime - a.datetime);
+    const lastDown = logs.find((l) => l.type === 1);
+    return {
+      state,
+      ms: m.response_times?.[0]?.value ?? null,
+      since: logs[0] ? logs[0].datetime * 1000 : null,
+      error: state === 'down' ? (lastDown?.reason?.detail || 'Down') : null,
+    };
   }
+
+  function updateCard(id, r) {
+    const card = cards.get(id);
+    if (!card) return;
+    card.dataset.status = r.state;
+    card.className = card.className.replace(/\bendpoint-(up|down|paused|unknown)\b/, `endpoint-${r.state}`);
+    const chip = card.querySelector('.status-chip');
+    const [icon, text] = LABELS[r.state];
+    chip.className = `status-chip status-${r.state}`;
+    chip.innerHTML = `<i class="fas ${icon}" aria-hidden="true"></i> `;
+    chip.append(text);
+    let detail = '';
+    if (r.state === 'up' && r.ms != null) detail = `${r.ms.toLocaleString('en-GB')} ms`;
+    else if (r.state === 'down') detail = r.error + (r.since ? ` since ${when.format(new Date(r.since))}` : '');
+    card.querySelector('.js-detail').textContent = detail ? ` · ${detail}` : '';
+  }
+
+  // Same rules as the build (scripts/build.mjs): only core services make an outage.
+  function updateHeadline() {
+    const ids = [...cards.keys()];
+    const known = ids.filter((id) => ['up', 'down'].includes(statusOf(id)));
+    const core = known.filter((id) => impactOf(id) !== 'minor');
+    const coreDown = core.filter((id) => statusOf(id) === 'down');
+    const minorDown = known.filter((id) => impactOf(id) === 'minor' && statusOf(id) === 'down');
+    let level, text;
+    if (!known.length) [level, text] = ['unknown', 'Status unknown'];
+    else if (coreDown.length && coreDown.length === core.length) [level, text] = ['down', 'Major outage'];
+    else if (coreDown.length) [level, text] = ['partial', `${coreDown.map(labelOf).join(', ')} not responding`];
+    else [level, text] = ['up', 'All systems operational'];
+    if (level === 'up' || level === 'unknown') {
+      if (live.incident) [level, text] = ['partial', `Ongoing incident: ${live.incident}`];
+      else if (live.maintenance) [level, text] = ['maintenance', `Maintenance in progress: ${live.maintenance}`];
+      else if (minorDown.length && level === 'up') [level, text] = ['minor', `Core services operational · ${minorDown.map(labelOf).join(', ')} not responding`];
+    }
+    const box = document.querySelector('.overall');
+    box.className = `overall overall-${level}`;
+    box.querySelector('i').className = `fas ${LABELS[level === 'down' ? 'down' : level][0]}`;
+    box.querySelector('span').textContent = text;
+  }
+
+  // Poll only while the page is visible, and back off when UptimeRobot
+  // refuses or fails, so open tabs don't use up the account's rate limit.
+  const base = live.intervalSeconds * 1000;
+  let delay = base, timer = null, lastPoll = 0;
+  async function poll() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    lastPoll = Date.now();
+    const results = await Promise.allSettled(live.endpoints.map((e) => getMonitor(e.key)));
+    let ok = 0;
+    results.forEach((r, i) => { if (r.status === 'fulfilled') { ok++; updateCard(live.endpoints[i].id, r.value); } });
+    if (ok) {
+      updateHeadline();
+      document.body.dataset.checksUpdated = new Date().toISOString();
+      document.querySelector('.js-ago')?.setAttribute('datetime', document.body.dataset.checksUpdated);
+      const cadence = document.querySelector('.js-cadence');
+      if (cadence) cadence.textContent = 'live from UptimeRobot';
+      showAge();
+    }
+    const limited = results.some((r) => r.status === 'rejected' && r.reason?.rateLimited);
+    delay = ok && !limited ? base : Math.min(delay * 2, 16 * base);
+    timer = setTimeout(poll, delay + Math.random() * 10e3);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastPoll > delay) poll();
+  });
+  poll();
 })();

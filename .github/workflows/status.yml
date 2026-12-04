@@ -86,6 +86,10 @@ jobs:
 
       - name: Build site
         run: node scripts/build.mjs --data data --out _site
+        env:
+          # Monitor-specific keys are put in the page for live updates
+          # when "live" is enabled in config/site.json.
+          UPTIMEROBOT_MONITOR_KEYS: ${{ secrets.UPTIMEROBOT_MONITOR_KEYS }}
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

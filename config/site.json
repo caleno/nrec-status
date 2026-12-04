@@ -73,6 +73,10 @@
     "keepDailyDays": 90,
     "staleAfterMinutes": 45
   },
+  "live": {
+    "enabled": false,
+    "intervalSeconds": 120
+  },
   "usage": {
     "show": false
   },
