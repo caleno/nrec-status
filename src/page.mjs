@@ -175,6 +175,32 @@ function messageItem(m, tz, config, { active = false } = {}) {
           </li>`;
 }
 
+// Plain-text start of a message, for the short version on the front page.
+function excerpt(html, max = 220) {
+  const text = html
+    .replace(/<\/?(p|li|ul|ol|h\d|div|blockquote|pre|br|tr)\b[^>]*>/gi, ' ') // block ends: a space
+    .replace(/<[^>]+>/g, '') // inline tags (links, bold): nothing
+    .replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
+    .replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, text.lastIndexOf(' ', max) > max * 0.6 ? text.lastIndexOf(' ', max) : max).replace(/[\s,.;:–-]+$/, '')}…`;
+}
+
+function newsTeaser(m, tz) {
+  const t = MESSAGE_TYPES[m.type] || MESSAGE_TYPES.info;
+  const href = `news.html#${anchor(m)}`;
+  return `
+          <li class="news-item news-teaser news-${h(m.type)}">
+            <div class="news-meta">
+              <span class="news-type"><i class="fas ${t.icon}" aria-hidden="true"></i> ${t.label}</span>
+              <time datetime="${h(m.timestamp)}">${fmt(tz, m.timestamp, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</time>
+            </div>
+            ${m.title ? `<h3 class="news-title"><a href="${href}">${h(m.title)}</a></h3>` : ''}
+            <p class="news-excerpt">${h(excerpt(m.html))}</p>
+            <a class="read-more" href="${href}">Read more <span aria-hidden="true">→</span></a>
+          </li>`;
+}
+
 function sparkline(tile) {
   const vals = tile.series.map(([, v]) => v);
   const min = Math.min(...vals), max = Math.max(...vals);
@@ -221,20 +247,130 @@ function usageTile(tile, tz) {
           </div>`;
 }
 
-export function renderPage({ config, now, checksUpdated, endpoints, overall, messages, active, sourceErrors, usage, live }) {
+/**
+ * page: "home" (status, active, latest news, services) or "news" (all
+ * messages). Both share the head, menu and footer.
+ */
+export function renderPage({ page = 'home', config, now, checksUpdated, endpoints, overall, messages, active, sourceErrors, usage, live }) {
   const tz = config.timezone;
+  const isHome = page === 'home';
   const items = messages;
   const latest = items.slice(0, config.news.showLatest);
   const older = items.slice(config.news.showLatest);
+  // Front page: the two latest messages that aren't already under Active
+  // now, unless two or more things are active (then only those are shown).
+  const activeIds = new Set(active.map((m) => m.id));
+  const teasers = active.length >= 2 ? [] : items.filter((m) => !activeIds.has(m.id)).slice(0, 2);
+  const allNews = '<a class="all-news" href="news.html">All news &amp; issues <span aria-hidden="true">→</span></a>';
+  const home = isHome ? '' : './';
   const ov = STATUS[overall.level];
   const checkedAt = checksUpdated
     ? `Last checked <time class="js-ago" datetime="${h(checksUpdated)}">${fmt(tz, checksUpdated, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>`
     : 'No checks have run yet';
 
+  const homeHeader = `
+  <header class="bg-primary status-hero">
+    <div class="container content-layer">
+      <h1 class="text-white">NREC Status</h1>
+      <div class="overall overall-${overall.level}">
+        <i class="fas ${ov.icon}" aria-hidden="true"></i>
+        <span>${h(overall.text)}</span>
+      </div>
+      <p class="hero-meta">${checkedAt} · <span class="js-cadence">updates every 15 minutes</span></p>
+      <div class="stale-warning" hidden>
+        <i class="fas fa-clock" aria-hidden="true"></i>
+        The automatic checks have not updated for a while, so this page may be out of date.
+      </div>
+    </div>
+  </header>
+
+`;
+  const newsHeader = `
+  <header class="bg-primary status-hero hero-small">
+    <div class="container content-layer">
+      <h1 class="text-white">News &amp; issues</h1>
+      <p class="hero-meta">
+        Announcements, maintenance and incidents ·
+        <a href="feed.xml"><i class="fas fa-rss" aria-hidden="true"></i> Subscribe via RSS</a> ·
+        <a href="./">Current status</a>
+      </p>
+    </div>
+  </header>
+`;
+  const homeMain = `
+${active.length ? `
+    <section id="active" class="container">
+      <div class="section">
+        <div class="section-head"><h2>Active now</h2>${teasers.length ? '' : allNews}</div>
+        <p class="text-muted">Ongoing incidents and current or planned maintenance.</p>
+        <ul class="news-list">${active.map((m) => messageItem(m, tz, config, { active: true })).join('')}
+        </ul>
+      </div>
+    </section>
+` : ''}
+${teasers.length ? `
+    <section id="latest" class="container">
+      <div class="section">
+        <div class="section-head"><h2>Latest news</h2>${allNews}</div>
+        <ul class="news-list">${teasers.map((m) => newsTeaser(m, tz)).join('')}
+        </ul>
+      </div>
+    </section>
+` : active.length ? '' : `
+    <section id="latest" class="container">
+      <div class="section">
+        <div class="section-head"><h2>Latest news</h2>${allNews}</div>
+        <p class="text-muted">No messages.</p>
+      </div>
+    </section>
+`}
+    <section id="services" class="container">
+      <div class="section">
+        <h2>Services</h2>
+        <p class="text-muted">Monitored from outside NREC. Bars show daily uptime for the last ${endpoints[0]?.days.length ?? 0} days.</p>
+        ${serviceGroups(endpoints, config, tz)}
+        <div class="legend">
+          <span><span class="bar bar-good"></span> 99.9% or more</span>
+          <span><span class="bar bar-warning"></span> 95–99.9%</span>
+          <span><span class="bar bar-critical"></span> under 95%</span>
+          <span><span class="bar bar-nodata"></span> no data</span>
+        </div>
+      </div>
+    </section>
+
+${usage ? `
+    <section id="usage" class="container">
+      <div class="section">
+        <h2>Usage</h2>
+        <p class="text-muted">
+          Size of the NREC cloud${usage.updated ? `, updated ${fmt(tz, usage.updated, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}.
+          ${usage.source === 'mock' ? '<span class="sample-badge">Sample data</span>' : ''}
+        </p>
+        <div class="row g-4">${usage.tiles.map((t) => usageTile(t, tz)).join('')}
+        </div>
+      </div>
+    </section>
+` : ''}
+`;
+  const newsMain = `
+    <section id="news" class="section bg-light">
+      <div class="container">
+        ${sourceErrors.map((e) => `<div class="notice"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Could not fetch messages from ${h(e.source)} at ${fmt(tz, e.t, { hour: '2-digit', minute: '2-digit' })}. Showing the last saved copy.</div>`).join('')}
+        ${items.length ? `<ul class="news-list">${latest.map((m) => messageItem(m, tz, config)).join('')}
+        </ul>` : '<p>No messages.</p>'}
+        ${older.length ? `<details class="news-older">
+          <summary>Older messages (${older.length})</summary>
+          <ul class="news-list">${older.map((m) => messageItem(m, tz, config)).join('')}
+          </ul>
+        </details>` : ''}
+      </div>
+    </section>
+`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>${h(config.title)}</title>
+  <title>${isHome ? h(config.title) : `News &amp; issues · ${h(config.title)}`}</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Current status, news and maintenance for NREC, the Norwegian Research and Education Cloud">
@@ -251,7 +387,7 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
     crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 
-<body data-checks-updated="${h(checksUpdated || '')}" data-stale-minutes="${config.checks.staleAfterMinutes}">
+<body${isHome ? ` data-checks-updated="${h(checksUpdated || '')}" data-stale-minutes="${config.checks.staleAfterMinutes}"` : ' class="page-news"'}>
   <nav class="navbar navbar-expand-xl navbar-dark fixed-top bg-primary">
     <div class="container">
       <a class="navbar-brand" href="https://nrec.no/">
@@ -262,10 +398,10 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
       </button>
       <div class="collapse navbar-collapse text-center" id="nav">
         <ul class="navbar-nav me-auto">
-          ${active.length ? '<li class="nav-item mx-2"><a class="nav-link" href="#active">Active now</a></li>' : ''}
-          <li class="nav-item mx-2"><a class="nav-link" href="#services">Services</a></li>
-          <li class="nav-item mx-2"><a class="nav-link" href="#news">News &amp; issues</a></li>
-          ${usage ? '<li class="nav-item mx-2"><a class="nav-link" href="#usage">Usage</a></li>' : ''}
+          ${active.length ? `<li class="nav-item mx-2"><a class="nav-link" href="${home}#active">Active now</a></li>` : ''}
+          <li class="nav-item mx-2"><a class="nav-link" href="${home}#services">Services</a></li>
+          <li class="nav-item mx-2"><a class="nav-link${isHome ? '' : ' active" aria-current="page'}" href="news.html">News &amp; issues</a></li>
+          ${usage ? `<li class="nav-item mx-2"><a class="nav-link" href="${home}#usage">Usage</a></li>` : ''}
         </ul>
         <ul class="navbar-nav ms-auto">
           <li class="nav-item mx-2"><a class="nav-link" href="https://nrec.no/">nrec.no</a></li>
@@ -277,76 +413,9 @@ export function renderPage({ config, now, checksUpdated, endpoints, overall, mes
     </div>
   </nav>
 
-  <header class="bg-primary status-hero">
-    <div class="container content-layer">
-      <h1 class="text-white">NREC Status</h1>
-      <div class="overall overall-${overall.level}">
-        <i class="fas ${ov.icon}" aria-hidden="true"></i>
-        <span>${h(overall.text)}</span>
-      </div>
-      <p class="hero-meta">${checkedAt} · <span class="js-cadence">updates every 15 minutes</span></p>
-      <div class="stale-warning" hidden>
-        <i class="fas fa-clock" aria-hidden="true"></i>
-        The automatic checks have not updated for a while, so this page may be out of date.
-      </div>
-    </div>
-  </header>
-
+${isHome ? homeHeader : newsHeader}
   <main>
-${active.length ? `
-    <section id="active" class="container">
-      <div class="section">
-        <h2>Active now</h2>
-        <p class="text-muted">Ongoing incidents and current or planned maintenance.</p>
-        <ul class="news-list">${active.map((m) => messageItem(m, tz, config, { active: true })).join('')}
-        </ul>
-      </div>
-    </section>
-` : ''}
-    <section id="services" class="container">
-      <div class="section">
-        <h2>Services</h2>
-        <p class="text-muted">Monitored from outside NREC. Bars show daily uptime for the last ${endpoints[0]?.days.length ?? 0} days.</p>
-        ${serviceGroups(endpoints, config, tz)}
-        <div class="legend">
-          <span><span class="bar bar-good"></span> 99.9% or more</span>
-          <span><span class="bar bar-warning"></span> 95–99.9%</span>
-          <span><span class="bar bar-critical"></span> under 95%</span>
-          <span><span class="bar bar-nodata"></span> no data</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="news" class="section bg-light">
-      <div class="container">
-        <h2>News &amp; issues</h2>
-        <p class="text-muted">
-          Announcements, maintenance and incidents.
-          <a href="feed.xml"><i class="fas fa-rss" aria-hidden="true"></i> Subscribe via RSS</a>
-        </p>
-        ${sourceErrors.map((e) => `<div class="notice"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Could not fetch messages from ${h(e.source)} at ${fmt(tz, e.t, { hour: '2-digit', minute: '2-digit' })}. Showing the last saved copy.</div>`).join('')}
-        ${items.length ? `<ul class="news-list">${latest.map((m) => messageItem(m, tz, config)).join('')}
-        </ul>` : '<p>No messages.</p>'}
-        ${older.length ? `<details class="news-older">
-          <summary>Older messages (${older.length})</summary>
-          <ul class="news-list">${older.map((m) => messageItem(m, tz, config)).join('')}
-          </ul>
-        </details>` : ''}
-      </div>
-    </section>
-${usage ? `
-    <section id="usage" class="container">
-      <div class="section">
-        <h2>Usage</h2>
-        <p class="text-muted">
-          Size of the NREC cloud${usage.updated ? `, updated ${fmt(tz, usage.updated, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}.
-          ${usage.source === 'mock' ? '<span class="sample-badge">Sample data</span>' : ''}
-        </p>
-        <div class="row g-4">${usage.tiles.map((t) => usageTile(t, tz)).join('')}
-        </div>
-      </div>
-    </section>
-` : ''}
+${isHome ? homeMain : newsMain}
   </main>
 
   <footer class="footer_custom">

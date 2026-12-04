@@ -65,17 +65,10 @@
       "url": "https://dns.api.osl.nrec.no:9001/"
     },
     {
-      "id": "dns-ns1",
+      "id": "dns-ns",
       "service": "dns",
-      "name": "ns1.nrec.no",
-      "description": "DNS name server",
-      "impact": "core"
-    },
-    {
-      "id": "dns-ns2",
-      "service": "dns",
-      "name": "ns2.nrec.no",
-      "description": "DNS name server",
+      "name": "Name servers",
+      "description": "DNS lookups (ns1/ns2.nrec.no)",
       "impact": "core"
     },
     {

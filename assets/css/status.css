@@ -360,3 +360,17 @@ a.news-source:hover { color: var(--nrec-steel); text-decoration: underline; }
 
 /* Keep menu items on one line. */
 .navbar .nav-link { white-space: nowrap; }
+
+/* Section title with a link on the right ("All news & issues →"). */
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.section-head h2 { margin-bottom: .5rem; }
+.all-news, .read-more { font-weight: 500; white-space: nowrap; }
+/* Short news items on the front page. */
+.news-teaser .news-title a { color: inherit; text-decoration: none; }
+.news-teaser .news-title a:hover { text-decoration: underline; }
+.news-excerpt { margin-bottom: .35rem; color: var(--nrec-muted); }
+/* Smaller hero on the news page. */
+.hero-small { padding-bottom: 2rem !important; }
+.hero-small .hero-meta a { color: #fff; text-decoration: underline; }
+/* Active now and Latest news belong together: no double gap between sections. */
+#active .section, #latest .section { padding-bottom: 0; }
