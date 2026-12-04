@@ -45,6 +45,26 @@
       "url": "https://object.api.osl.nrec.no:8080/"
     },
     {
+      "id": "dns-bgo",
+      "service": "dns",
+      "name": "DNS",
+      "description": "DNS API (Designate)",
+      "region": "bgo",
+      "impact": "core",
+      "kind": "api",
+      "url": "https://dns.api.bgo.nrec.no:9001/"
+    },
+    {
+      "id": "dns-osl",
+      "service": "dns",
+      "name": "DNS",
+      "description": "DNS API (Designate)",
+      "region": "osl",
+      "impact": "core",
+      "kind": "api",
+      "url": "https://dns.api.osl.nrec.no:9001/"
+    },
+    {
       "id": "dns-ns1",
       "service": "dns",
       "name": "ns1.nrec.no",

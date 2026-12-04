@@ -77,7 +77,12 @@ const autoEndpoints = Object.entries(checks.endpoints || {})
     region: guessRegion(`${id} ${e.monitor.name}`), impact: 'minor', url: e.monitor.host ? `https://${e.monitor.host}/` : null,
   }));
 
-const endpoints = [...config.endpoints, ...autoEndpoints].map((ep) => {
+// An endpoint with no URL to check and no data yet (e.g. an UptimeRobot
+// monitor whose key isn't in the secret yet) is left out instead of
+// showing "No data".
+const endpoints = [...config.endpoints, ...autoEndpoints]
+  .filter((ep) => ep.url || checks.endpoints?.[ep.id])
+  .map((ep) => {
   const e = checks.endpoints?.[ep.id];
   const latest = e?.latest || null;
   const days = [];
