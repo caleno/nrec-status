@@ -94,9 +94,12 @@ from the workflow.
 - It only polls while the tab is visible, adds a little random delay, and
   backs off (up to 16 times the interval) if UptimeRobot refuses or fails. If
   a request fails, the card keeps what the build put there.
-- Every open tab makes one request per key per interval. If many people
-  have the page open during an outage, that adds up; raise `intervalSeconds`
-  if UptimeRobot starts returning HTTP 429.
+- Answers are remembered in the browser for one interval, so reloading the
+  page or opening it in more tabs doesn't ask again: each browser makes at
+  most one request per key per interval (7 requests per 2 minutes). With the
+  Scale 200 plan's 400 requests a minute, that's over 100 visitors at once
+  even if the limit is per account. Raise `intervalSeconds` if UptimeRobot
+  starts returning HTTP 429.
 - Set `"enabled": false` to stop publishing the keys; the page then updates
   only when the workflow runs.
 

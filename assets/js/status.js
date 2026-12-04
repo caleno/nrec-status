@@ -158,25 +158,54 @@
 
   // Poll only while the page is visible, and back off when UptimeRobot
   // refuses or fails, so open tabs don't use up the account's rate limit.
+  // Answers are remembered in the browser for one interval, so reloading
+  // the page or opening it in several tabs doesn't ask again.
   const base = live.intervalSeconds * 1000;
+  const CACHE = 'nrec-status-live';
+  const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE)); } catch { return null; } };
+  const writeCache = (v) => { try { localStorage.setItem(CACHE, JSON.stringify(v)); } catch { /* storage off */ } };
   let delay = base, timer = null, lastPoll = 0;
+
+  const builtAt = Date.parse(document.body.dataset.checksUpdated) || 0;
+  function show(results, t) {
+    if (t < builtAt) return 0; // the page itself is newer
+    let ok = 0;
+    for (const [id, r] of Object.entries(results)) { if (cards.has(id)) { ok++; updateCard(id, r); } }
+    if (!ok) return 0;
+    updateHeadline();
+    document.body.dataset.checksUpdated = new Date(t).toISOString();
+    document.querySelector('.js-ago')?.setAttribute('datetime', document.body.dataset.checksUpdated);
+    const cadence = document.querySelector('.js-cadence');
+    if (cadence) cadence.textContent = 'live from UptimeRobot';
+    showAge();
+    return ok;
+  }
+
   async function poll() {
     clearTimeout(timer);
     if (document.hidden) return;
-    lastPoll = Date.now();
-    const results = await Promise.allSettled(live.endpoints.map((e) => getMonitor(e.key)));
-    let ok = 0;
-    results.forEach((r, i) => { if (r.status === 'fulfilled') { ok++; updateCard(live.endpoints[i].id, r.value); } });
-    if (ok) {
-      updateHeadline();
-      document.body.dataset.checksUpdated = new Date().toISOString();
-      document.querySelector('.js-ago')?.setAttribute('datetime', document.body.dataset.checksUpdated);
-      const cadence = document.querySelector('.js-cadence');
-      if (cadence) cadence.textContent = 'live from UptimeRobot';
-      showAge();
+    // Fresh enough answers from an earlier load or another tab: use those.
+    const cached = readCache();
+    const now = Date.now();
+    const age = cached ? now - cached.t : Infinity;
+    // Wait if the answers are fresh, or if UptimeRobot asked us to back off.
+    const wait = Math.max(age >= 0 && age < delay ? delay - age : 0, (cached?.retryAt || 0) - now);
+    if (wait > 0) {
+      if (age >= 0 && age < 30 * 6e4) show(cached.results, cached.t);
+      lastPoll = now;
+      timer = setTimeout(poll, wait + Math.random() * 10e3);
+      return;
     }
-    const limited = results.some((r) => r.status === 'rejected' && r.reason?.rateLimited);
+    lastPoll = now;
+    const settled = await Promise.allSettled(live.endpoints.map((e) => getMonitor(e.key)));
+    const results = {};
+    settled.forEach((r, i) => { if (r.status === 'fulfilled') results[live.endpoints[i].id] = r.value; });
+    const ok = show(results, Date.now());
+    const limited = settled.some((r) => r.status === 'rejected' && r.reason?.rateLimited);
     delay = ok && !limited ? base : Math.min(delay * 2, 16 * base);
+    if (ok) writeCache({ t: Date.now(), results, retryAt: limited ? Date.now() + delay : 0 });
+    else if (cached) writeCache({ ...cached, retryAt: Date.now() + delay });
+    else writeCache({ t: 0, results: {}, retryAt: Date.now() + delay });
     timer = setTimeout(poll, delay + Math.random() * 10e3);
   }
   document.addEventListener('visibilitychange', () => {
