@@ -67,6 +67,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # One "name=key" line per UptimeRobot monitor-specific API key.
           UPTIMEROBOT_MONITOR_KEYS: ${{ secrets.UPTIMEROBOT_MONITOR_KEYS }}
+          # Optional; shown in the logs, so monitor-specific keys only.
+          UPTIMEROBOT_MONITOR_KEYS_VAR: ${{ vars.UPTIMEROBOT_MONITOR_KEYS }}
 
       - name: Save data to the data branch
         run: |
@@ -90,6 +92,8 @@ jobs:
           # Monitor-specific keys are put in the page for live updates
           # when "live" is enabled in config/site.json.
           UPTIMEROBOT_MONITOR_KEYS: ${{ secrets.UPTIMEROBOT_MONITOR_KEYS }}
+          # Optional; shown in the logs, so monitor-specific keys only.
+          UPTIMEROBOT_MONITOR_KEYS_VAR: ${{ vars.UPTIMEROBOT_MONITOR_KEYS }}
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

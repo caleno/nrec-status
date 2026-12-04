@@ -73,6 +73,15 @@ dns-ns2=m...
 > `config/site.json` (the build stops if it finds one there); with live updates
 > on, the build publishes the monitor-specific ones in the page (below).
 
+**Optional: a variable instead.** A secret can only be replaced, never read
+back, so adding a monitor means pasting the whole list again. The workflow
+also reads a repository *variable* with the same name and format (Settings →
+Secrets and variables → Actions → Variables), which you can view and edit.
+The two lists are combined; a name in both uses the variable's key. A
+variable's value shows in the workflow logs, which are public, so only
+monitor-specific keys (`m…`) are taken from it; anything else is ignored with
+a warning, and should be regenerated. Not in use yet.
+
 - Names are matched to endpoint ids, ignoring case; `_` and spaces count as `-`.
 - A key whose name matches no endpoint is still shown, under its UptimeRobot
   monitor name, until you add it to the config.

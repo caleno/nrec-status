@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, loadConfig, readJson, writeJson, parseArgs, dayKey, escapeHtml } from './lib/util.mjs';
 import { loadFileMessages, fromReport, fromIssue, phaseOf } from './lib/messages.mjs';
 import { renderPage } from '../src/page.mjs';
-import { parseKeys, keyName } from './lib/uptimerobot.mjs';
+import { loadKeys, keyName, isMonitorKey } from './lib/uptimerobot.mjs';
 
 const args = parseArgs();
 const dataDir = resolve(args.data || 'data');
@@ -150,13 +150,13 @@ if (overall.level === 'up' || overall.level === 'unknown') {
 // 2026). Account and read-only keys are never put in the page.
 let live = null;
 if (config.live?.enabled) {
-  const keys = new Map(parseKeys(process.env.UPTIMEROBOT_MONITOR_KEYS));
+  const keys = new Map(loadKeys());
   const liveEndpoints = [];
   for (const ep of endpoints) {
     const name = keyName(ep.uptimerobot || ep.id);
     const key = keys.get(name);
     if (!key) continue;
-    if (!/^m\d+-[A-Za-z0-9]+$/.test(key)) {
+    if (!isMonitorKey(key)) {
       console.warn(`live: ${name}: not a monitor-specific key, so it is not published`);
       continue;
     }
