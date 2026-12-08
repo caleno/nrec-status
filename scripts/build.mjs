@@ -24,6 +24,8 @@ const args = parseArgs();
 const dataDir = resolve(args.data || 'data');
 const outDir = resolve(args.out || '_site');
 const config = await loadConfig();
+// Links are built as siteUrl + path, so make sure it ends with a slash.
+config.siteUrl = config.siteUrl.replace(/\/*$/, '/');
 const now = new Date();
 
 // UptimeRobot keys belong in the UPTIMEROBOT_MONITOR_KEYS secret, never in the

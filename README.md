@@ -200,7 +200,7 @@ Then open http://localhost:8000.
 2. The workflow runs on push to `main`, every 15 minutes, and on demand from
    the Actions tab.
 3. To serve it as status.nrec.no: set the custom domain under Settings → Pages
-   and point a `CNAME` record for status.nrec.no to `caleno.github.io`, then
+   and point a `CNAME` record for status.nrec.no to `norcams.github.io`, then
    update `siteUrl` in `config/site.json` and the badge URLs above.
 
 ## Metrics: the contract
@@ -244,7 +244,7 @@ and the page labels the numbers "Sample data" (if `usage.show` is `true`).
   curl -fsS -X POST \
     -H "Authorization: Bearer $GH_TOKEN" \
     -H "Accept: application/vnd.github+json" \
-    https://api.github.com/repos/caleno/nrec-status/actions/workflows/status.yml/dispatches \
+    https://api.github.com/repos/norcams/nrec-status/actions/workflows/status.yml/dispatches \
     -d '{"ref":"main"}'
   ```
 
