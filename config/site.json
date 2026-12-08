@@ -1,7 +1,7 @@
 {
   "title": "NREC Status",
-  "siteUrl": "https://caleno.github.io/nrec-status/",
-  "repo": "caleno/nrec-status",
+  "siteUrl": "https://status.nrec.no",
+  "repo": "norcams/nrec-status",
   "timezone": "Europe/Oslo",
   "endpoints": [
     {
