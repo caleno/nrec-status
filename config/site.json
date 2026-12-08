@@ -1,6 +1,6 @@
 {
   "title": "NREC Status",
-  "siteUrl": "https://status.nrec.no",
+  "siteUrl": "https://status.nrec.no/",
   "repo": "norcams/nrec-status",
   "timezone": "Europe/Oslo",
   "endpoints": [
@@ -108,7 +108,7 @@
     "show": false
   },
   "news": {
-    "rssUrl": "https://reportav.nrec.no/api/v1/status/rss?limit=50&limit_days=730",
+    "rssUrl": "https://report.nrec.no/api/v1/status/rss?limit=50&limit_days=730",
     "showLatest": 8
   },
   "messages": {
