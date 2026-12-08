@@ -1,15 +1,15 @@
 # NREC status
 
-[![API](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi.json)](https://caleno.github.io/nrec-status/)
-[![API BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi-bgo.json)](https://caleno.github.io/nrec-status/)
-[![API OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fapi-osl.json)](https://caleno.github.io/nrec-status/)
-[![Object storage](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-storage.json)](https://caleno.github.io/nrec-status/)
-[![Object storage BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-bgo.json)](https://caleno.github.io/nrec-status/)
-[![Object storage OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fobject-osl.json)](https://caleno.github.io/nrec-status/)
-[![DNS](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdns.json)](https://caleno.github.io/nrec-status/)
-[![dashboard.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdashboard.json)](https://caleno.github.io/nrec-status/)
-[![access.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Faccess.json)](https://caleno.github.io/nrec-status/)
-[![docs.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fcaleno.github.io%2Fnrec-status%2Fbadges%2Fdocs.json)](https://caleno.github.io/nrec-status/)
+[![API](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fapi.json)](https://status.nrec.no)
+[![API BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fapi-bgo.json)](https://status.nrec.no)
+[![API OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fapi-osl.json)](https://status.nrec.no)
+[![Object storage](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fobject-storage.json)](https://status.nrec.no)
+[![Object storage BGO](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fobject-bgo.json)](https://status.nrec.no)
+[![Object storage OSL](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fobject-osl.json)](https://status.nrec.no)
+[![DNS](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fdns.json)](https://status.nrec.no)
+[![dashboard.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fdashboard.json)](https://status.nrec.no)
+[![access.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Faccess.json)](https://status.nrec.no)
+[![docs.nrec.no](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.nrec.no%2Fbadges%2Fdocs.json)](https://status.nrec.no)
 
 A static status page for [NREC](https://nrec.no), meant to replace the Grafana
 dashboard at status.nrec.no. It is built by GitHub Actions and served from
