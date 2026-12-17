@@ -426,7 +426,6 @@ ${isHome ? homeMain : newsMain}
           <a class="btn btn-lg icon_some_small text-white" href="https://uhps.slack.com" rel="noopener noreferrer" aria-label="Slack"><i class="fab fa-slack-hash"></i></a>
         </div>
         <ul class="footer-menu list-unstyled d-flex flex-row flex-wrap gap-3 justify-content-center justify-content-md-end mb-0">
-          <li><a href="status.json">status.json</a></li>
           <li><a href="feed.xml">RSS</a></li>
           <li><a href="https://github.com/${h(config.repo)}" rel="noopener noreferrer">GitHub</a></li>
           <li><a href="https://docs.nrec.no/terms-of-service.html" rel="noopener noreferrer">Terms of Use</a></li>
