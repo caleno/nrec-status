@@ -390,7 +390,7 @@ ${usage ? `
 <body${isHome ? ` data-checks-updated="${h(checksUpdated || '')}" data-stale-minutes="${config.checks.staleAfterMinutes}"` : ' class="page-news"'}>
   <nav class="navbar navbar-expand-xl navbar-dark fixed-top bg-primary">
     <div class="container">
-      <a class="navbar-brand" href="https://nrec.no/">
+      <a class="navbar-brand" href="https://status.nrec.no/">
         <img src="assets/img/nrec-vertical_light.svg" alt="NREC">
       </a>
       <button class="navbar-toggler" type="button" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
